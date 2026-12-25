@@ -1,0 +1,21 @@
+{
+    "model_name": "Calibrated Linear SVM",
+    "threshold": 0.25,
+    "target_column": "fraudulent",
+    "text_column": "combined_text",
+    "classification_labels": {
+        "0": "Genuine",
+        "1": "Potentially Fraudulent"
+    },
+    "metrics": {
+        "Threshold": 0.25,
+        "Accuracy": 0.9903057419835943,
+        "Precision": 0.9,
+        "Recall": 0.9,
+        "F1 Score": 0.9,
+        "F2 Score": 0.9,
+        "ROC-AUC": 0.9902610320713768,
+        "Average Precision": 0.9533916328194014,
+        "Brier Score": 0.007121123192683616
+    }
+}

@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JobShield AI | Job Scam Detector</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">
+        <span class="brand-icon">J</span>
+        <span>JobShield <strong>AI</strong></span>
+    </a>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#analyzer">Analyze Job</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <span class="status"><span></span> AI Model Active</span>
+</header>
+
+<main>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="eyebrow">AI-POWERED JOB PROTECTION</span>
+
+            <h1>Make your next career move<br>
+                <span>with confidence.</span>
+            </h1>
+
+            <p>
+                Analyse job advertisements using machine learning
+                and identify potential recruitment scam indicators.
+            </p>
+
+            <a href="#analyzer" class="primary-button">
+                Analyse a Job <span>→</span>
+            </a>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-card-icon">✦</div>
+            <h3>Smart Job Analysis</h3>
+            <p>AI-powered text analysis to help you assess job advertisements.</p>
+
+            <div class="mini-stat">
+                <span>Detection engine</span>
+                <strong>Linear SVM</strong>
+            </div>
+
+            <div class="mini-stat">
+                <span>Model status</span>
+                <strong class="active-text">Online</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="analyzer-section" id="analyzer">
+
+        <div class="section-heading">
+            <span class="eyebrow">JOB ANALYSIS TOOL</span>
+            <h2>Check a Job Advertisement</h2>
+            <p>Enter the available job details below to analyse the posting.</p>
+        </div>
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <div class="analyzer-layout">
+
+            <form method="POST" class="analysis-form" id="jobForm">
+
+                <div class="form-heading">
+                    <h3>Job Information</h3>
+                    <span>Required information may vary</span>
+                </div>
+
+                <div class="field">
+                    <label for="title">Job Title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        value="{{ request.form.get('title', '') }}"
+                        placeholder="e.g. Data Analyst"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="company_profile">Company Profile</label>
+                    <textarea
+                        id="company_profile"
+                        name="company_profile"
+                        placeholder="Enter company information..."
+                    >{{ request.form.get('company_profile', '') }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="description">Job Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Describe the job responsibilities..."
+                    >{{ request.form.get('description', '') }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="requirements">Requirements</label>
+                    <textarea
+                        id="requirements"
+                        name="requirements"
+                        placeholder="Enter skills, qualifications and experience..."
+                    >{{ request.form.get('requirements', '') }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="benefits">Benefits</label>
+                    <textarea
+                        id="benefits"
+                        name="benefits"
+                        placeholder="Enter salary, benefits and other details..."
+                    >{{ request.form.get('benefits', '') }}</textarea>
+                </div>
+
+                <button type="submit" class="submit-button" id="submitButton">
+                    Analyse Advertisement <span>→</span>
+                </button>
+
+                <p class="form-note">
+                    Your result is an automated model estimate,
+                    not confirmation of fraud.
+                </p>
+
+            </form>
+
+            <aside class="info-panel">
+                <div class="info-icon">⌕</div>
+                <h3>How it works</h3>
+
+                <p>
+                    JobShield AI analyses the text of a job advertisement
+                    using its trained machine learning model.
+                </p>
+
+                <div class="info-step">
+                    <span>01</span>
+                    <div>
+                        <strong>Enter job details</strong>
+                        <p>Provide the available advertisement information.</p>
+                    </div>
+                </div>
+
+                <div class="info-step">
+                    <span>02</span>
+                    <div>
+                        <strong>AI analysis</strong>
+                        <p>The model evaluates the submitted job text.</p>
+                    </div>
+                </div>
+
+                <div class="info-step">
+                    <span>03</span>
+                    <div>
+                        <strong>View results</strong>
+                        <p>Review the estimated risk and classification.</p>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </section>
+
+    {% if result %}
+    <section class="results-section" id="results">
+
+        <div class="section-heading">
+            <span class="eyebrow">ANALYSIS COMPLETE</span>
+            <h2>Your Analysis Results</h2>
+            <p>Here is the model's assessment of the submitted advertisement.</p>
+        </div>
+
+        <div class="result-card">
+
+            <div class="result-top">
+                <div>
+                    <span class="result-label">PREDICTION STATUS</span>
+
+                    <h3 class="{{ 'danger-text' if result.prediction == 1 else 'safe-text' }}">
+                        {{ result.status }}
+                    </h3>
+                </div>
+
+                <span class="result-symbol">
+                    {{ '!' if result.prediction == 1 else '✓' }}
+                </span>
+            </div>
+
+            <div class="probability-area">
+                <div class="probability-heading">
+                    <span>Estimated Fraud Probability</span>
+                    <strong>{{ result.fraud_probability }}%</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill
+                        {{ 'danger-fill' if result.prediction == 1 else 'safe-fill' }}"
+                        style="width: {{ result.fraud_probability }}%;">
+                    </div>
+                </div>
+
+                <div class="probability-footer">
+                    <span>0%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+            <div class="result-details">
+                <div>
+                    <span>Classification threshold</span>
+                    <strong>{{ result.threshold }}%</strong>
+                </div>
+
+                <div>
+                    <span>Detection model</span>
+                    <strong>Calibrated Linear SVM</strong>
+                </div>
+            </div>
+
+            <!-- Suspicious Indicators Section -->
+            <div class="risk-indicators">
+
+                <div class="risk-heading">
+                    <div>
+                        <span class="result-label">RULE-BASED ANALYSIS</span>
+                        <h3>Suspicious Indicators</h3>
+                    </div>
+
+                    <span class="indicator-count">
+                        {{ result.indicator_count }}
+                        Detected
+                    </span>
+                </div>
+
+                {% if result.risk_indicators %}
+
+                    <p class="risk-intro">
+                        The following warning signs were found
+                        in the submitted advertisement.
+                    </p>
+
+                    {% for indicator in result.risk_indicators %}
+
+                        <div class="indicator-card">
+
+                            <div class="indicator-header">
+                                <h4>{{ indicator.name }}</h4>
+
+                                <span class="severity severity-{{ indicator.severity|lower }}">
+                                    {{ indicator.severity }} Severity
+                                </span>
+                            </div>
+
+                            <p>
+                                {{ indicator.description }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="no-indicators">
+                        <span class="no-indicators-icon">✓</span>
+
+                        <div>
+                            <strong>No warning indicators detected</strong>
+
+                            <p>
+                                The rule-based checks did not find
+                                any of the warning patterns currently configured.
+                            </p>
+                        </div>
+                    </div>
+
+                {% endif %}
+
+                <p class="risk-disclaimer">
+                    These are automated text-based warnings.
+                    Their presence or absence does not establish
+                    whether a job or employer is genuine.
+                </p>
+
+            </div>
+
+            <div class="disclaimer">
+                <strong>Important:</strong>
+                This result is an automated model estimate.
+                It does not prove that a job advertisement or employer
+                is fraudulent. Verify the employer and job details independently.
+            </div>
+
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="about-section" id="about">
+        <span class="eyebrow">ABOUT THE PROJECT</span>
+        <h2>Helping job seekers assess online opportunities.</h2>
+
+        <p>
+            JobShield AI is an individual machine learning project
+            that uses natural language processing and classification
+            algorithms to assess potentially fraudulent job advertisements.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <a href="/" class="brand">
+        <span class="brand-icon">J</span>
+        <span>JobShield <strong>AI</strong></span>
+    </a>
+
+    <p>AI-assisted job advertisement analysis.</p>
+
+    <span>Educational project · Not a fraud verification service</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% if result %}
+<script>
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth"
+    });
+</script>
+{% endif %}
+
+</body>
+</html>
